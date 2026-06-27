@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StokvelPay · Clickable Prototype</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#EAECF0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;display:flex;flex-direction:column;}
+
+:root{
+  --red:#CC1E1E;--red-lt:#FDEAEA;--red-dk:#8B0000;
+  --blue:#1A3C8F;--blue-lt:#E6EBF7;--blue-dk:#0A1D3E;
+  --white:#fff;--off:#F5F7FA;--border:#DDE2EC;--text:#0A1D3E;--muted:#888;
+}
+
+/* ── CHROME ── */
+.app-chrome{display:flex;height:100vh;overflow:hidden;}
+.sidebar{width:220px;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
+.sidebar-logo{padding:20px 16px 14px;border-bottom:1px solid var(--border);}
+.sidebar-logo .logo-text{font-size:16px;font-weight:800;color:var(--blue-dk);}
+.sidebar-logo .logo-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+.sidebar-section{padding:12px 10px 4px;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#aaa;}
+.nav-btn{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;margin:1px 6px;cursor:pointer;font-size:11px;font-weight:600;color:var(--muted);transition:all .15s;border:none;background:none;width:calc(100% - 12px);text-align:left;}
+.nav-btn:hover{background:var(--off);color:var(--text);}
+.nav-btn.active{background:var(--blue-lt);color:var(--blue);}
+.nav-btn svg{width:15px;height:15px;flex-shrink:0;}
+.sidebar-footer{margin-top:auto;padding:12px 8px;border-top:1px solid var(--border);}
+.flow-badge{display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px;}
+.flow-badge.organiser{background:var(--blue-lt);color:var(--blue);}
+.flow-badge.member{background:var(--red-lt);color:var(--red);}
+
+/* ── MAIN AREA ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:52px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0;}
+.topbar-title{font-size:13px;font-weight:700;color:var(--text);flex:1;}
+.topbar-flow{font-size:10px;font-weight:600;padding:4px 10px;border-radius:20px;}
+.topbar-flow.organiser{background:var(--blue-lt);color:var(--blue);}
+.topbar-flow.member{background:var(--red-lt);color:var(--red);}
+.breadcrumb{font-size:10px;color:var(--muted);}
+.breadcrumb span{color:var(--blue);font-weight:600;}
+
+/* ── PHONE STAGE ── */
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;position:relative;}
+.phone-wrap{position:relative;}
+.phone{width:260px;background:#fff;border-radius:40px;box-shadow:0 20px 60px rgba(0,0,0,0.18),0 4px 14px rgba(0,0,0,0.08);overflow:hidden;border:1px solid #D0D3DC;position:relative;}
+.notch{width:88px;height:26px;background:#111;border-radius:0 0 16px 16px;position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:20;}
+.sb{height:44px;display:flex;align-items:center;justify-content:space-between;padding:12px 20px 0;position:relative;z-index:10;}
+.sb-t{font-size:12px;font-weight:600;}
+
+/* ── SCREEN ATOMS ── */
+.hdr-blue{background:linear-gradient(135deg,var(--blue),var(--blue-dk));padding:16px 18px 14px;color:#fff;}
+.hdr-red{background:linear-gradient(135deg,var(--red),var(--red-dk));padding:16px 18px 14px;color:#fff;}
+.hdr-split{background:linear-gradient(135deg,var(--blue-dk) 0%,var(--blue) 60%,var(--red) 100%);padding:16px 18px 14px;color:#fff;}
+.body{padding:14px 16px 16px;}
+.label{font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.field{background:var(--off);border:1.5px solid var(--border);border-radius:10px;padding:10px 13px;font-size:12px;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.field.active{border-color:var(--blue);background:#fff;}
+.field-ph{color:#BBB;}
+.btn-blue{background:var(--blue);color:#fff;border:none;border-radius:12px;padding:13px;font-size:13px;font-weight:700;width:100%;cursor:pointer;margin-bottom:8px;transition:opacity .15s;}
+.btn-blue:hover{opacity:.88;}
+.btn-red{background:var(--red);color:#fff;border:none;border-radius:12px;padding:13px;font-size:13px;font-weight:700;width:100%;cursor:pointer;margin-bottom:8px;transition:opacity .15s;}
+.btn-red:hover{opacity:.88;}
+.btn-outline{background:#fff;color:var(--blue);border:1.5px solid var(--blue);border-radius:12px;padding:12px;font-size:13px;font-weight:700;width:100%;cursor:pointer;margin-bottom:8px;transition:opacity .15s;}
+.btn-outline:hover{opacity:.8;}
+.btn-outline-red{background:#fff;color:var(--red);border:1.5px solid var(--red);border-radius:12px;padding:12px;font-size:13px;font-weight:700;width:100%;cursor:pointer;margin-bottom:8px;}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 13px;margin-bottom:9px;}
+.tag{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;}
+.tag-green{background:#E1F5EE;color:#0F6E56;}
+.tag-red{background:var(--red-lt);color:var(--red);}
+.tag-amber{background:#FFF3CD;color:#856404;}
+.tag-blue{background:var(--blue-lt);color:var(--blue);}
+.nav-bar{display:flex;background:#fff;border-top:1px solid var(--border);padding:9px 0 11px;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;font-weight:600;color:var(--muted);cursor:pointer;}
+.nav-item.active{color:var(--blue);}
+.nav-item svg{width:17px;height:17px;}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.av-blue{background:var(--blue-lt);color:var(--blue);}
+.av-red{background:var(--red-lt);color:var(--red);}
+.av-muted{background:#EEE;color:#888;}
+.row-between{display:flex;align-items:center;justify-content:space-between;}
+.divider{height:1px;background:var(--border);margin:9px 0;}
+.member-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--border);}
+.member-row:last-child{border-bottom:none;}
+.m-info{flex:1;}
+.m-name{font-size:12px;font-weight:600;color:var(--text);}
+.m-sub{font-size:10px;color:var(--muted);}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--off);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:9px;font-weight:600;color:var(--text);cursor:pointer;}
+.step-row{display:flex;align-items:center;margin-bottom:12px;}
+.sc{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;}
+.sc-done{background:var(--blue);color:#fff;}
+.sc-cur{background:var(--red);color:#fff;box-shadow:0 0 0 3px rgba(204,30,30,.18);}
+.sc-off{background:var(--border);color:#888;}
+.sl{flex:1;height:2px;}
+.sl-done{background:var(--blue);}
+.sl-off{background:var(--border);}
+.slbl{font-size:8px;text-align:center;margin-top:2px;}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px;}
+.action-btn{background:var(--off);border:1px solid var(--border);border-radius:11px;padding:11px 7px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;font-weight:600;color:var(--text);cursor:pointer;}
+.action-btn svg{width:20px;height:20px;}
+.big-check{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}
+
+/* ── BACK NAV ── */
+.back-row{display:flex;align-items:center;gap:6px;margin-bottom:9px;cursor:pointer;}
+.back-row svg{width:14px;height:14px;}
+
+/* ── BOTTOM NAV (FLOW SWITCHER) ── */
+.bottom-nav{background:#fff;border-top:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;}
+.step-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;font-size:10px;font-weight:700;cursor:pointer;border:1.5px solid transparent;transition:all .15s;}
+.step-pill.active-blue{background:var(--blue);color:#fff;}
+.step-pill.active-red{background:var(--red);color:#fff;}
+.step-pill.inactive{background:var(--off);color:var(--muted);border-color:var(--border);}
+.step-pill:hover.inactive{border-color:var(--blue);color:var(--blue);}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+
+/* ── TRANSITION ── */
+.screen{display:none;}
+.screen.active{display:block;}
+
+/* ── CLICKABLE HOTSPOT ── */
+[data-go]{cursor:pointer;}
+[data-go]:active{opacity:.7;}
+</style>
+</head>
+<body>
+
+<div class="app-chrome">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-text">StokvelPay</div>
+      <div class="logo-sub">Clickable Prototype</div>
+    </div>
+
+    <div class="sidebar-section">Organiser Flow</div>
+    <button class="nav-btn" id="nav-o1" onclick="go('o1')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      Bank App Home
+    </button>
+    <button class="nav-btn" id="nav-o2" onclick="go('o2')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Create or Join
+    </button>
+    <button class="nav-btn" id="nav-o3" onclick="go('o3')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Create 1/3 — Info
+    </button>
+    <button class="nav-btn" id="nav-o4" onclick="go('o4')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Create 2/3 — Rules
+    </button>
+    <button class="nav-btn" id="nav-o5" onclick="go('o5')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Review & Launch
+    </button>
+    <button class="nav-btn" id="nav-o6" onclick="go('o6')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Invites
+    </button>
+
+    <div class="sidebar-section">Member Flow</div>
+    <button class="nav-btn" id="nav-m1" onclick="go('m1')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.1 1.18 2 2 0 012.11 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 8.09a16 16 0 006 6l.45-.45a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+      Invite Received
+    </button>
+    <button class="nav-btn" id="nav-m2" onclick="go('m2')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      Joined!
+    </button>
+    <button class="nav-btn" id="nav-m3" onclick="go('m3')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      Member Dashboard
+    </button>
+    <button class="nav-btn" id="nav-m4" onclick="go('m4')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      Pay
+    </button>
+    <button class="nav-btn" id="nav-m5" onclick="go('m5')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/></svg>
+      Receipt
+    </button>
+    <button class="nav-btn" id="nav-m6" onclick="go('m6')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Transparency
+    </button>
+    <button class="nav-btn" id="nav-m7" onclick="go('m7')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      History
+    </button>
+    <button class="nav-btn" id="nav-m8" onclick="go('m8')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Dispute
+    </button>
+
+    <div class="sidebar-footer">
+      <div style="font-size:9px;color:var(--muted);margin-bottom:4px;">Click any screen or tap buttons on the phone</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Bank App — Home</div>
+        <div class="breadcrumb">Organiser Flow → <span id="breadcrumb-screen">Screen 1</span></div>
+      </div>
+      <span class="topbar-flow organiser" id="flow-badge">Organiser</span>
+    </div>
+
+    <div class="stage">
+      <div class="phone-wrap">
+        <div class="phone">
+
+          <!-- ══════════════════ ORGANISER SCREENS ══════════════════ -->
+
+          <!-- O1: BANK HOME -->
+          <div class="screen active" id="screen-o1">
+            <div class="notch"></div>
+            <div class="sb" style="color:#0A1D3E;"><span class="sb-t">9:41</span><div style="display:flex;gap:4px;"><svg style="width:13px;height:13px;fill:#0A1D3E;" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg></div></div>
+            <div class="hdr-blue" style="padding:15px 18px 13px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;">
+                <div><div style="font-size:11px;color:rgba(255,255,255,.7);">Good morning 👋</div><div style="font-size:16px;font-weight:800;color:#fff;">Thandi Mokoena</div></div>
+                <div class="avatar" style="width:38px;height:38px;background:rgba(255,255,255,0.2);color:#fff;font-size:14px;">TM</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.12);border-radius:10px;padding:10px 12px;border:1px solid rgba(255,255,255,0.2);">
+                <div style="font-size:10px;color:rgba(255,255,255,.65);margin-bottom:3px;">Available Balance</div>
+                <div style="font-size:22px;font-weight:800;color:#fff;">R 12,450.00</div>
+                <div style="font-size:10px;color:rgba(255,255,255,.55);margin-top:2px;">FNB · **** 4821</div>
+              </div>
+            </div>
+            <div class="body">
+              <div class="action-grid">
+                <div class="action-btn"><svg fill="none" stroke="var(--blue)" stroke-width="2" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Transact</div>
+                <div class="action-btn"><svg fill="none" stroke="var(--blue)" stroke-width="2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send</div>
+                <div class="action-btn"><svg fill="none" stroke="var(--blue)" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Cards</div>
+                <div class="action-btn" style="background:var(--red-lt);border-color:var(--red);" data-go="o2">
+                  <svg fill="none" stroke="var(--red)" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                  <span style="color:var(--red);">Stokvel ↗</span>
+                </div>
+              </div>
+              <div class="label">Recent Transactions</div>
+              <div class="member-row"><div class="avatar av-muted" style="width:27px;height:27px;font-size:10px;">NS</div><div class="m-info"><div class="m-name">Nandi Sithole</div><div class="m-sub">Contribution</div></div><div style="font-size:12px;font-weight:700;color:#0F6E56;">+R300</div></div>
+              <div class="member-row"><div class="avatar av-muted" style="width:27px;height:27px;font-size:10px;">TM</div><div class="m-info"><div class="m-name">Thabo M.</div><div class="m-sub">Contribution</div></div><div style="font-size:12px;font-weight:700;color:#0F6E56;">+R300</div></div>
+            </div>
+            <div class="nav-bar">
+              <div class="nav-item active" data-go="o1"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</div>
+              <div class="nav-item" data-go="o2"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Cards</div>
+              <div class="nav-item" data-go="o6"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>History</div>
+              <div class="nav-item" data-go="o5"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 014-4h4a4 4 0 014 4v2"/></svg>Profile</div>
+            </div>
+          </div>
+
+          <!-- O2: CREATE OR JOIN -->
+          <div class="screen" id="screen-o2">
+            <div class="notch"></div>
+            <div class="sb" style="color:white;background:var(--blue-dk);"><span class="sb-t">9:41</span><div style="display:flex;gap:4px;"><svg style="width:13px;height:13px;fill:white;" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg></div></div>
+            <div class="hdr-split" style="padding:15px 18px 17px;">
+              <div class="back-row" data-go="o1" style="margin-bottom:8px;"><svg fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg><span style="font-size:10px;color:rgba(255,255,255,.75);">Back to Bank Home</span></div>
+              <div style="font-size:11px;color:rgba(255,255,255,.65);margin-bottom:4px;">StokvelPay</div>
+              <div style="font-size:17px;font-weight:800;color:#fff;margin-bottom:4px;">Smart Stokvel</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.7);line-height:1.4;">Manage your community savings digitally — transparent, secure and always accessible.</div>
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <div style="background:rgba(255,255,255,0.15);border-radius:20px;padding:4px 10px;font-size:10px;font-weight:600;color:#fff;">11M+ members SA</div>
+                <div style="background:rgba(204,30,30,0.4);border-radius:20px;padding:4px 10px;font-size:10px;font-weight:600;color:#fff;">R50B saved</div>
+              </div>
+            </div>
+            <div class="body">
+              <div style="background:var(--blue);border-radius:12px;padding:15px;margin-bottom:10px;position:relative;overflow:hidden;" data-go="o3">
+                <div style="position:absolute;right:-10px;top:-10px;width:65px;height:65px;border-radius:50%;background:rgba(255,255,255,0.08);"></div>
+                <div style="font-size:14px;font-weight:800;color:#fff;margin-bottom:3px;">Create a Stokvel</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.72);margin-bottom:10px;">Start a new group, set rules and invite members</div>
+                <div style="background:#fff;color:var(--blue);border-radius:8px;padding:8px;font-size:12px;font-weight:700;text-align:center;">CREATE →</div>
+              </div>
+              <div style="background:#fff;border:1.5px solid var(--red);border-radius:12px;padding:15px;position:relative;overflow:hidden;" data-go="m1">
+                <div style="position:absolute;right:-10px;top:-10px;width:65px;height:65px;border-radius:50%;background:var(--red-lt);"></div>
+                <div style="font-size:14px;font-weight:800;color:var(--red);margin-bottom:3px;">Join a Stokvel</div>
+                <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">Enter an invite code or scan a QR from your organiser</div>
+                <div style="background:var(--red);color:#fff;border-radius:8px;padding:8px;font-size:12px;font-weight:700;text-align:center;">JOIN →</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- O3: CREATE 1/3 -->
+          <div class="screen" id="screen-o3">
+            <div class="notch"></div>
+            <div class="sb" style="color:white;background:var(--blue-dk);"><span class="sb-t">9:41</span><div style="display:flex;gap:4px;"><svg style="width:13px;height:13px;fill:white;" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg></div></div>
+            <div class="hdr-blue" style="padding:13px 18px 15px;">
+              <div class="step-row">
+                <div style="display:flex;flex-direction:column;align-items:center;"><div class="sc sc-cur">1</div><div class="slbl" style="color:#fff;font-weight:700;">Info</div></div>
+                <div class="sl sl-off"></div>
+                <div style="display:flex;flex-direction:column;align-items:center;"><div class="sc sc-off">2</div><div class="slbl" style="color:rgba(255,255,255,.5);">Rules</div></div>
+                <div class="sl sl-off"></div>
+                <div style="display:flex;flex-direction:column;align-items:center;"><div class="sc sc-off">3</div><div class="slbl" style="color:rgba(255,255,255,.5);">Review</div></div>
+              </div>
+              <div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:2px;">Group Details</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.7);">Tell us about your stokvel</div>
+            </div>
+            <div class="body">
+              <div class="label">Stokvel Name</div>
+              <div class="field active"><svg style="width:14px;height:14px;flex-shrink:0;" fill="none" stroke="var(--blue)" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><input type="text" id="o3-name" value="Mthombeni Family Stokvel" style="border:none;outline:none;background:transparent;font-size:12px;color:var(--text);width:100%;font-family:inherit;"/></div>
+              <div class="label">Stokvel Type</div>
+              <div style="display:flex;gap:6px;margin-bottom:10px;">
+                <div style="flex:1;background:var(--blue-lt);border:1.5px solid var(--blue);border-radius:8px;padding:7px 4px;text-align:center;font-size:10px;font-weight:700;color:var(--blue);">Rotating</div>
+                <div style="flex:1;background:var(--off);border:1px solid var(--border);border-radius:8px;padding:7px 4px;text-align:center;font-size:10px;color:var(--muted);">Savings</div>
+                <div style="flex:1;background:var(--off);border:1px solid var(--border);border-radius:8px;padding:7px 4px;text-align:center;font-size:10px;color:var(--muted);">Burial</div>
+              </div>
+              <div class="label">Monthly Contribution</div>
+              <div class="field"><span style="font-weight:700;color:var(--blue);">R</span><input type="number" id="o3-contrib" value="300" style="border:none;outline:none;background:transparent;font-size:12px;color:var(--text);width:100%;font-family:inherit;"/></div>
+              <div class="label">Max Members</div>
+              <div class="field"><input type="number" id="o3-max" value="15" style="border:none;outline:none;background:transparent;font-size:12px;color:var(--text);width:100%;font-family:inherit;"/></div>
+              <button class="btn-blue" data-go="o4">Next: Set Rules →</button>
+              <button class="btn-outline" data-go="o2">← Back</button>
+            </div>
+          </div>
+
+          <!-- O4: CREATE 2/3 RULES -->
+          <div class="screen" id="screen-o4">
+            <div class="notch"></div>
+            <div class="sb" style="color:white;background:var(--blue-dk);"><span class="sb-t">9:41</span></div>
+            <div class="hdr-blue" style="padding:13px 18px 15px;">
+              <div class="step-row">
+                <div style="display:flex;flex-direction:column;align-items:center;"><div class="sc sc-done">✓</div><div class="slbl" style="color:rgba(255,255,255,.8);">Info</div></div>
+                <div class="sl sl-done"></div>
+                <div style="display:flex;flex-direction:column;align-items:center;"><div class="sc sc-cur">2</div><div class="slbl" style="color:#fff;font-weight:700;">Rules</div></div>
+                <div class="sl sl-off"></div>
+                <div style="display:flex;flex-direction:column;align-items:center;"><div class="sc sc-off">3</div><div class="slbl" style="color:rgba(255,255,255,.5);">Review</div></div>
+              </div>
+              <div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:2px;">Group Rules</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.7);">Your digital constitution</div>
+            </div>
+            <div class="body">
+              <div class="label">Penalties &amp; Rules</div>
+              <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;background:var(--off);border-radius:10px;padding:10px 12px;"><span style="font-size:11px;font-weight:600;color:var(--text);">Late payment penalty</span><div style="width:34px;height:20px;background:var(--blue);border-radius:20px;position:relative;"><div style="position:absolute;right:2px;top:2px;width:16px;height:16px;background:#fff;border-radius:50%;"></div></div></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;background:var(--off);border-radius:10px;padding:10px 12px;"><span style="font-size:11px;font-weight:600;color:var(--text);">Biometric payout sign-off</span><div style="width:34px;height:20px;background:var(--blue);border-radius:20px;position:relative;"><div style="position:absolute;right:2px;top:2px;width:16px;height:16px;background:#fff;border-radius:50%;"></div></div></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;background:var(--off);border-radius:10px;padding:10px 12px;"><span style="font-size:11px;font-weight:600;color:var(--text);">Member voting on payouts</span><div style="width:34px;height:20px;background:var(--border);border-radius:20px;position:relative;"><div style="position:absolute;left:2px;top:2px;width:16px;height:16px;background:#fff;border-radius:50%;"></div></div></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;background:var(--off);border-radius:10px;padding:10px 12px;"><span style="font-size:11px;font-weight:600;color:var(--text);">Auto payment reminders</span><div style="width:34px;height:20px;background:var(--blue);border-radius:20px;position:relative;"><div style="position:absolute;right:2px;top:2px;width:16px;height:16px;background:#fff;border-radius:50%;"></div></div></div>
+              </div>
+              <div class="label">Grace Period</div>
+              <div class="field"><span>3 days</span></div>
+              <button class="btn-blue" data-go="o5">Next: Review →</button>
+              <button class="btn-outline" data-go="o3">← Back</button>
+            </div>
+          </div>
+
+          <!-- O5: REVIEW & LAUNCH -->
+          <div class="screen" id="screen-o5">
+            <div class="notch"></div>
+            <div class="sb" style="color:white;background:var(--blue-dk);"><span class="sb-t">9:41</span></div>
+            <div class="hdr-blue" style="padding:13px 18px 13px;">
+              <div class="back-row" data-go="o4" style="margin-bottom:8px;"><svg fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg><span style="font-size:10px;color:rgba(255,255,255,.75);">Back to Rules</span></div>
+              <div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:2px;">Review 3/3</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.7);">Confirm your stokvel details before launching</div>
+            </div>
+            <div class="body">
+              <div class="card">
+                <div style="font-size:12px;font-weight:800;color:var(--text);margin-bottom:8px;">Mthombeni Family Stokvel</div>
+                <div class="row-between" style="margin-bottom:5px;"><span style="font-size:11px;color:var(--muted);">Type</span><span style="font-size:11px;font-weight:600;color:var(--text);">Rotating</span></div>
+                <div class="row-between" style="margin-bottom:5px;"><span style="font-size:11px;color:var(--muted);">Contribution</span><span style="font-size:11px;font-weight:700;color:var(--blue);">R300 / month</span></div>
+                <div class="row-between" style="margin-bottom:5px;"><span style="font-size:11px;color:var(--muted);">Members</span><span style="font-size:11px;font-weight:600;color:var(--text);">Max 15</span></div>
+                <div class="row-between"><span style="font-size:11px;color:var(--muted);">Monthly pool</span><span style="font-size:11px;font-weight:700;color:var(--blue);">R4,500</span></div>
+              </div>
+              <div class="card">
+                <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:6px;">Rules enabled</div>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;"><span class="tag tag-blue">Late penalty</span><span class="tag tag-blue">Biometric sign-off</span><span class="tag tag-blue">Auto reminders</span></div>
+              </div>
+              <div style="background:var(--red-lt);border:1px solid var(--red);border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+                <div style="font-size:11px;font-weight:700;color:var(--red);margin-bottom:2px;">📄 Digital Constitution</div>
+                <div style="font-size:10px;color:var(--red-dk);">Your rules will be saved as a legal document all members must sign.</div>
+              </div>
+              <button class="btn-red" data-go="o6">🚀 Launch Stokvel</button>
+              <button class="btn-outline" data-go="o4">← Edit details</button>
+            </div>
+          </div>
+
+          <!-- O6: INVITES -->
+          <div class="screen" id="screen-o6">
+            <div class="notch"></div>
+            <div class="sb" style="color:white;background:var(--blue-dk);"><span class="sb-t">9:41</span></div>
+            <div class="hdr-blue" style="padding:13px 18px 13px;">
+              <div class="back-row" data-go="o5" style="margin-bottom:8px;"><svg fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg><span style="font-size:10px;color:rgba(255,255,255,.75);">Back to Review</span></div>
+              <div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:2px;">Invites</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.7);">Track who has joined and who is pending</div>
+            </div>
+            <div class="body" style="overflow-y:auto;max-height:420px;">
+
+              <!-- Add member row -->
+              <div style="display:flex;gap:6px;margin-bottom:10px;">
+                <div style="flex:1;background:#fff;border:1.5px solid var(--blue);border-radius:10px;padding:8px 11px;display:flex;align-items:center;gap:6px;">
+                  <svg style="width:12px;height:12px;flex-shrink:0;" fill="none" stroke="#888" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input id="o6-search" type="text" placeholder="Search or add by name / number..." style="border:none;outline:none;background:transparent;font-size:11px;color:var(--text);width:100%;font-family:inherit;" oninput="o6Filter()"/>
+                </div>
+                <button onclick="o6AddMember()" style="background:var(--blue);color:#fff;border:none;border-radius:10px;padding:8px 11px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">+ Add</button>
+              </div>
+
+              <!-- Stats -->
+              <div style="display:flex;gap:6px;margin-bottom:10px;">
+                <div style="flex:1;background:var(--blue-lt);border-radius:8px;padding:8px;text-align:center;"><div id="o6-joined-count" style="font-size:15px;font-weight:800;color:var(--blue);">2</div><div style="font-size:9px;color:var(--muted);">Joined</div></div>
+                <div style="flex:1;background:var(--red-lt);border-radius:8px;padding:8px;text-align:center;"><div id="o6-pending-count" style="font-size:15px;font-weight:800;color:var(--red);">1</div><div style="font-size:9px;color:var(--muted);">Pending</div></div>
+                <div style="flex:1;background:var(--off);border-radius:8px;padding:8px;text-align:center;"><div id="o6-slots-count" style="font-size:15px;font-weight:800;color:var(--muted);">12</div><div style="font-size:9px;color:var(--muted);">Slots left</div></div>
+              </div>
+
+              <div class="label">Members</div>
+              <div id="o6-member-list"></div>
+              <div id="o6-empty" style="display:none;text-align:center;font-size:11px;color:var(--muted);padding:12px 0;">No members match your search</div>
+
+              <button class="btn-red" style="margin-top:9px;" onclick="o6ResendAll()">Resend Pending Invites</button>
+            </div>
+          </div>
+
+
+          <!-- ══════════════════ MEMBER SCREENS ══════════════════ -->
+
+          <!-- M1: INVITE RECEIVED -->
+          <div class="screen" id="screen-m1">
+            <div class="notch"></div>
+            <div class="sb" style="color:white;background:var(--blue-dk);"><span class="sb-t">9:41</span></div>
+            <div class="hdr-blue" style="padding:15px 18px 14px;">
+              <div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:2px;">You're Invited! 🎉</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.7);">Someone wants you to join their stokvel</div>
+            </div>
+            <div class="body">
+              <div style="background:linear-gradient(135deg,var(--blue),var(--blue-dk));border-radius:12px;padding:15px;margin-bottom:12px;text-align:center;">
+                <div style="width:50px;height:50px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 9px;font-size:22px;">👥</div>
+                <div style="font-size:14px;font-weight:800;color:#fff;margin-bottom:2px;">Mthombeni Family Stokvel</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.7);margin-bottom:9px;">Invited by Thandi Mokoena</div>
+                <div style="display:flex;justify-content:center;gap:14px;">
+                  <div style="text-align:center;"><div style="font-size:14px;font-weight:800;color:#fff;">R300</div><div style="font-size:10px;color:rgba(255,255,255,.6);">/ month</div></div>
+                  <div style="width:1px;background:rgba(255,255,255,.2);"></div>
+                  <div style="text-align:center;"><div style="font-size:14px;font-weight:800;color:#fff;">15</div><div style="font-size:10px;color:rgba(255,255,255,.6);">members</div></div>
+                  <div style="width:1px;background:rgba(255,255,255,.2);"></div>
+                  <div style="text-align:center;"><div style="font-size:14px;font-weight:800;color:#fff;">R4.5k</div><div style="font-size:10px;color:rgba(255,255,255,.6);">pool</div></div>
+                </div>
+              </div>
+              <div class="card" style="margin-bottom:10px;">
+                <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:6px;">Group Rules</div>
+                <div style="font-size:10px;color:var(--muted);line-height:1.7;">✓ Monthly contributions on the 1st<br/>✓ Late payment: R50 penalty<br/>✓ Rotating payout — monthly<br/>✓ Biometric sign-off required</div>
+              </div>
+              <button class="btn-blue" data-go="m2">✓ Accept &amp; Join</button>
+              <button class="btn-outline-red" data-go="o2">Decline</button>
+            </div>
+          </div>
+
+          <!-- M2: JOINED! -->
+          <div class="screen" id="screen-m2">
+            <div class="notch"></div>
+            <div class="sb" style="color:white;background:var(--blue-dk);"><span class="sb-t">9:41</span></div>
+            <div style="background:linear-gradient(160deg,var(--blue),var(--blue-dk) 55%,var(--red) 100%);padding:52px 24px 26px;text-align:center;">
+              <div class="big-check" style="background:rgba(255,255,255,0.2);border:3px solid rgba(255,255,255,0.4);">
+                <svg style="width:30px;height:30px;" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div style="width:42px;height:3px;background:var(--red);border-radius:2px;margin:0 auto 12px;"></div>
+              <div style="font-size:19px;font-weight:800;color:#fff;margin-bottom:6px;">Welcome to the group!</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.72);line-height:1.5;margin-bottom:18px;">You've officially joined<br/><strong style="color:#fff;">Mthombeni Family Stokvel</strong></div>
+              <div style="background:rgba(255,255,255,0.12);border-radius:10px;padding:13px;border:1px solid rgba(255,255,255,.2);">
+                <div style="display:flex;justify-content:space-around;">
+                  <div style="text-align:center;"><div style="font-size:15px;font-weight:800;color:#fff;">9th</div><div style="font-size:9px;color:rgba(255,255,255,.6);">Your position</div></div>
+                  <div style="width:1px;background:rgba(255,255,255,.2);"></div>
+                  <div style="text-align:center;"><div style="font-size:15px;font-weight:800;color:#fff;">Sep</div><div style="font-size:9px;color:rgba(255,255,255,.6);">Payout month</div></div>
+                  <div style="width:1px;background:rgba(255,255,255,.2);"></div>
+                  <div style="text-align:center;"><div style="font-size:15px;font-weight:800;color:#fff;">R4.5k</div><div style="font-size:9px;color:rgba(255,255,255,.6);">You'll receive</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="body" style="padding-top:15px;">
+              <button class="btn-blue" data-go="m3">Go to Dashboard →</button>
+              <button class="btn-outline" data-go="m6">View group rules</button>
+            </div>
+          </div>
+
+          <!-- M3: MEMBER DASHBOARD -->
+          <div class="screen" id="screen-m3">
+            <div class="notch"></div>
+            <div class="sb" style="color:white;background:var(--blue-dk);"><span class="sb-t">9:41</span><div style="display:flex;gap:4px;"><svg style="width:13px;height:13px;fill:white;" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg></div></div>
+            <div class="hdr-blue" style="padding:13px 17px 15px;">
+              <div class="row-between" style="margin-bottom:9px;">
+                <div><div style="font-size:11px;color:rgba(255,255,255,.65);">Mthombeni Stokvel</div><div style="font-size:16px;font-weight:800;color:#fff;">My Dashboard</div></div>
+                <div style="position:relative;"><div class="avatar" style="width:36px;height:36px;background:rgba(255,255,255,.2);color:#fff;font-size:13px;">NS</div><div style="position:absolute;top:-2px;right:-2px;width:11px;height:11px;background:var(--red);border-radius:50%;border:2px solid var(--blue-dk);"></div></div>
+              </div>
+              <div style="background:rgba(255,255,255,0.12);border-radius:10px;padding:10px 12px;border:1px solid rgba(255,255,255,.18);">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div><div style="font-size:10px;color:rgba(255,255,255,.6);margin-bottom:2px;">Group Pool Balance</div><div style="font-size:19px;font-weight:800;color:#fff;">R 14,400</div></div>
+                  <div style="text-align:right;"><div style="font-size:10px;color:rgba(255,255,255,.6);margin-bottom:2px;">My contribution</div><div style="font-size:14px;font-weight:700;color:#fff;">R 300</div><span class="tag" style="background:rgba(255,255,255,.2);color:#fff;font-size:8px;margin-top:2px;display:inline-block;">Paid ✓</span></div>
+                </div>
+                <div style="margin-top:8px;"><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:9px;color:rgba(255,255,255,.6);">12 of 15 members paid</span><span style="font-size:9px;color:rgba(255,255,255,.7);font-weight:700;">80%</span></div><div style="background:rgba(255,255,255,.2);border-radius:4px;height:5px;"><div style="background:#fff;width:80%;height:5px;border-radius:4px;"></div></div></div>
+              </div>
+              <div style="background:rgba(204,30,30,0.35);border-radius:8px;padding:7px 10px;margin-top:9px;display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(255,255,255,.15);">
+                <div style="font-size:10px;color:rgba(255,255,255,.85);">🎯 Your payout: <strong style="color:#fff;">September</strong></div>
+                <div style="font-size:10px;font-weight:700;color:#fff;">R4,500</div>
+              </div>
+            </div>
+            <div class="body" style="padding-bottom:8px;">
+              <div class="label">Quick Actions</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px;">
+                <div style="background:linear-gradient(135deg,var(--red),var(--red-dk));border-radius:12px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;" data-go="m4">
+                  <div style="width:38px;height:38px;background:rgba(255,255,255,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;"><svg style="width:19px;height:19px;" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+                  <span style="font-size:12px;font-weight:800;color:#fff;">Pay</span><span style="font-size:9px;color:rgba(255,255,255,.7);">Contribute now</span>
+                </div>
+                <div style="background:linear-gradient(135deg,var(--blue),var(--blue-dk));border-radius:12px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;" data-go="m6">
+                  <div style="width:38px;height:38px;background:rgba(255,255,255,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;"><svg style="width:19px;height:19px;" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+                  <span style="font-size:12px;font-weight:800;color:#fff;">Transparency</span><span style="font-size:9px;color:rgba(255,255,255,.7);">View all members</span>
+                </div>
+                <div style="background:#fff;border:1.5px solid var(--blue);border-radius:12px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;" data-go="m7">
+                  <div style="width:38px;height:38px;background:var(--blue-lt);border-radius:10px;display:flex;align-items:center;justify-content:center;"><svg style="width:19px;height:19px;" fill="none" stroke="var(--blue)" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                  <span style="font-size:12px;font-weight:800;color:var(--blue);">History</span><span style="font-size:9px;color:var(--muted);">All transactions</span>
+                </div>
+                <div style="background:#fff;border:1.5px solid var(--red);border-radius:12px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;" data-go="m8">
+                  <div style="width:38px;height:38px;background:var(--red-lt);border-radius:10px;display:flex;align-items:center;justify-content:center;"><svg style="width:19px;height:19px;" fill="none" stroke="var(--red)" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+                  <span style="font-size:12px;font-weight:800;color:var(--red);">Dispute</span><span style="font-size:9px;color:var(--muted);">Raise an issue</span>
+                </div>
+              </div>
+              <div class="label">Recent Activity</div>
+              <div class="member-row"><div style="width:28px;height:28px;background:#E1F5EE;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;">💰</div><div class="m-info"><div class="m-name">Nandi Sithole</div><div class="m-sub">Contribution · 1 Jun</div></div><span class="tag tag-green">+R300</span></div>
+              <div class="member-row"><div style="width:28px;height:28px;background:var(--red-lt);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;">⚠️</div><div class="m-info"><div class="m-name">Zanele D.</div><div class="m-sub">Pending · June</div></div><span class="tag tag-amber">Pending</span></div>
+            </div>
+            <div class="nav-bar">
+              <div class="nav-item active" data-go="m3"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Home</div>
+              <div class="nav-item" data-go="m7"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>History</div>
+              <div class="nav-item" data-go="m6"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Members</div>
+              <div class="nav-item" data-go="m3"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 014-4h4a4 4 0 014 4v2"/></svg>Profile</div>
+            </div>
+          </div>
+
+          <!-- M4: PAY -->
+          <div class="screen" id="screen-m4">
+            <div class="notch"></div>
+            <div class="sb" style="color:white;background:var(--red-dk);"><span class="sb-t">9:41</span></div>
+            <div class="hdr-red" style="text-align:center;padding:17px 17px 22px;">
+              <div class="back-row" style="margin-bottom:10px;" data-go="m3"><svg fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg><span style="font-size:11px;color:rgba(255,255,255,.75);">Back to Dashboard</span></div>
+              <div style="font-size:14px;font-weight:800;color:#fff;margin-bottom:2px;">Make Contribution</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.7);margin-bottom:14px;">June 2025 · Due: 1 July</div>
+              <div style="font-size:36px;font-weight:800;color:#fff;margin-bottom:3px;">R 300.00</div>
+              <div style="font-size:10px;color:rgba(255,255,255,.65);">Monthly contribution amount</div>
+              <div style="width:38px;height:3px;background:rgba(255,255,255,.4);border-radius:2px;margin:10px auto 0;"></div>
+            </div>
+            <div class="body">
+              <div class="label">Choose Payment Method</div>
+              <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:13px;">
+                <div style="display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--blue);border-radius:10px;padding:10px 12px;">
+                  <div style="width:30px;height:30px;background:var(--blue-lt);border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg style="width:15px;height:15px;" fill="none" stroke="var(--blue)" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+                  <div style="flex:1;"><div style="font-size:12px;font-weight:600;color:var(--text);">FNB · **** 4821</div><div style="font-size:10px;color:var(--muted);">EFT Transfer</div></div>
+                  <div style="width:18px;height:18px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;"><svg style="width:9px;height:9px;" fill="white" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;background:var(--off);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+                  <div style="width:30px;height:30px;background:#E8F5E9;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;">📱</div>
+                  <div style="flex:1;"><div style="font-size:12px;font-weight:600;color:var(--text);">QR Code</div><div style="font-size:10px;color:var(--muted);">Scan to pay instantly</div></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;background:var(--off);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+                  <div style="width:30px;height:30px;background:#F3E5F5;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;">💵</div>
+                  <div style="flex:1;"><div style="font-size:12px;font-weight:600;color:var(--text);">Cash</div><div style="font-size:10px;color:var(--muted);">Confirmed by organiser</div></div>
+                </div>
+              </div>
+              <button class="btn-red" data-go="m5">Pay R300 Now →</button>
+              <div style="text-align:center;font-size:10px;color:var(--muted);margin-top:4px;">🔒 Secured · Digital receipt issued instantly</div>
+            </div>
+          </div>
+
+          <!-- M5: RECEIPT -->
+          <div class="screen" id="screen-m5">
+            <div class="notch"></div>
+            <div class="sb" style="color:white;background:var(--blue-dk);"><span class="sb-t">9:41</span></div>
+            <div style="background:linear-gradient(160deg,var(--blue),var(--blue-dk) 55%,var(--red) 100%);padding:22px 17px 24px;text-align:center;">
+              <div style="width:55px;height:55px;background:rgba(255,255,255,.18);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 11px;border:2.5px solid rgba(255,255,255,.4);">
+                <svg style="width:28px;height:28px;" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:2px;">Payment Successful!</div>
+              <div style="font-size:24px;font-weight:800;color:#fff;margin:7px 0 2px;">R 300.00</div>
+              <div style="font-size:10px;color:rgba(255,255,255,.65);">Mthombeni Family Stokvel · June 2025</div>
+              <div style="width:38px;height:3px;background:var(--red);border-radius:2px;margin:10px auto 0;"></div>
+            </div>
+            <div class="body">
+              <div style="background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:10px;">
+                <div style="background:var(--blue-lt);padding:8px 13px;border-bottom:1px solid var(--border);"><div style="font-size:11px;font-weight:800;color:var(--blue);">Digital Receipt</div></div>
+                <div style="padding:10px 13px;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:10px;color:var(--muted);">Member</span><span style="font-size:10px;font-weight:600;color:var(--text);">Nandi Sithole</span></div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:10px;color:var(--muted);">Stokvel</span><span style="font-size:10px;font-weight:600;color:var(--text);">Mthombeni Family</span></div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:10px;color:var(--muted);">Amount</span><span style="font-size:10px;font-weight:700;color:var(--blue);">R 300.00</span></div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:10px;color:var(--muted);">Period</span><span style="font-size:10px;font-weight:600;color:var(--text);">June 2025</span></div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:10px;color:var(--muted);">Method</span><span style="font-size:10px;font-weight:600;color:var(--text);">EFT · FNB **** 4821</span></div>
+                  <div style="height:1px;background:var(--border);margin:6px 0;"></div>
+                  <div style="display:flex;justify-content:space-between;"><span style="font-size:10px;color:var(--muted);">Receipt No.</span><span style="font-size:10px;font-weight:700;color:var(--red);">#STK-2025-06-NS09</span></div>
+                </div>
+                <div style="background:var(--off);padding:8px 13px;border-top:1px dashed var(--border);display:flex;align-items:center;gap:8px;">
+                  <div style="flex:1;height:20px;background:repeating-linear-gradient(90deg,#333 0px,#333 2px,#fff 2px,#fff 5px);border-radius:2px;opacity:.6;"></div>
+                  <span style="font-size:9px;color:var(--muted);white-space:nowrap;">STK 2025 06 NS09</span>
+                </div>
+              </div>
+              <div style="background:var(--blue-lt);border:1px solid var(--blue);border-radius:10px;padding:9px 12px;margin-bottom:10px;display:flex;align-items:center;gap:9px;">
+                <svg style="width:17px;height:17px;flex-shrink:0;" fill="none" stroke="var(--blue)" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span style="font-size:10px;color:var(--blue);font-weight:600;">Verified &amp; recorded on the group ledger</span>
+              </div>
+              <button class="btn-blue" data-go="m7">⬇ Download Receipt (PDF)</button>
+              <button class="btn-outline" data-go="m3">← Back to Dashboard</button>
+            </div>
+          </div>
+
+          <!-- M6: TRANSPARENCY -->
+          <div class="screen" id="screen-m6">
+            <div class="notch"></div>
+            <div class="sb" style="color:white;background:var(--blue-dk);"><span class="sb-t">9:41</span></div>
+            <div class="hdr-blue" style="padding:13px 17px 15px;">
+              <div class="back-row" data-go="m3"><svg fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg><span style="font-size:10px;color:rgba(255,255,255,.75);">Back to Dashboard</span></div>
+              <div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:2px;">Group Transparency</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.7);margin-bottom:10px;">Everyone sees the same thing — no secrets</div>
+              <div style="display:flex;gap:6px;">
+                <div style="flex:1;background:rgba(255,255,255,.12);border-radius:8px;padding:8px;text-align:center;"><div style="font-size:15px;font-weight:800;color:#fff;">12</div><div style="font-size:9px;color:rgba(255,255,255,.6);">Paid</div></div>
+                <div style="flex:1;background:rgba(204,30,30,.35);border-radius:8px;padding:8px;text-align:center;"><div style="font-size:15px;font-weight:800;color:#fff;">3</div><div style="font-size:9px;color:rgba(255,255,255,.6);">Pending</div></div>
+                <div style="flex:1;background:rgba(255,255,255,.12);border-radius:8px;padding:8px;text-align:center;"><div style="font-size:15px;font-weight:800;color:#fff;">R14.4k</div><div style="font-size:9px;color:rgba(255,255,255,.6);">Pool</div></div>
+              </div>
+            </div>
+            <div class="body">
+              <div class="label">June 2025 — All Members</div>
+              <div class="member-row"><div class="avatar av-blue" style="width:28px;height:28px;font-size:9px;">NS</div><div class="m-info"><div class="m-name">Nandi Sithole</div><div class="m-sub">Payout: Jan 2025</div></div><span class="tag tag-green">Paid</span></div>
+              <div class="member-row"><div class="avatar av-blue" style="width:28px;height:28px;font-size:9px;">TM</div><div class="m-info"><div class="m-name">Thabo Mokoena</div><div class="m-sub">Payout: Feb 2025</div></div><span class="tag tag-green">Paid</span></div>
+              <div class="member-row"><div class="avatar av-blue" style="width:28px;height:28px;font-size:9px;">LM</div><div class="m-info"><div class="m-name">Lerato Molefe</div><div class="m-sub">Payout: Mar 2025</div></div><span class="tag tag-green">Paid</span></div>
+              <div class="member-row"><div class="avatar av-muted" style="width:28px;height:28px;font-size:9px;">ZD</div><div class="m-info"><div class="m-name">Zanele Dlamini</div><div class="m-sub">Payout: Jul 2025</div></div><span class="tag tag-amber">Pending</span></div>
+              <div class="member-row"><div class="avatar av-muted" style="width:28px;height:28px;font-size:9px;">PK</div><div class="m-info"><div class="m-name">Portia Khoza</div><div class="m-sub">Payout: Aug 2025</div></div><span class="tag tag-amber">Pending</span></div>
+              <button class="btn-outline" style="margin-top:7px;" data-go="m7">⬇ Export Full Report</button>
+            </div>
+          </div>
+
+          <!-- M7: HISTORY -->
+          <div class="screen" id="screen-m7">
+            <div class="notch"></div>
+            <div class="sb" style="color:white;background:var(--blue-dk);"><span class="sb-t">9:41</span></div>
+            <div class="hdr-blue" style="padding:13px 17px 13px;">
+              <div class="back-row" data-go="m3"><svg fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg><span style="font-size:10px;color:rgba(255,255,255,.75);">Back to Dashboard</span></div>
+              <div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:2px;">Transaction History</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.7);">All group transactions · transparent to everyone</div>
+            </div>
+            <div class="body">
+              <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+                <div id="m7-filter-all" style="background:var(--blue);color:#fff;border-radius:20px;padding:4px 10px;font-size:9px;font-weight:700;cursor:pointer;" onclick="m7SetFilter('all')">All</div>
+                <div id="m7-filter-contributions" class="chip" style="cursor:pointer;" onclick="m7SetFilter('contributions')">Contributions</div>
+                <div id="m7-filter-payouts" class="chip" style="cursor:pointer;" onclick="m7SetFilter('payouts')">Payouts</div>
+                <div id="m7-filter-penalties" class="chip" style="cursor:pointer;" onclick="m7SetFilter('penalties')">Penalties</div>
+              </div>
+              <div id="m7-list"></div>
+              <button class="btn-outline" style="margin-top:8px;" data-go="m7">⬇ Export as PDF</button>
+            </div>
+          </div>
+
+          <!-- M8: DISPUTE -->
+          <div class="screen" id="screen-m8">
+            <div class="notch"></div>
+            <div class="sb" style="color:white;background:var(--red-dk);"><span class="sb-t">9:41</span></div>
+            <div class="hdr-red" style="padding:13px 17px 15px;">
+              <div class="back-row" data-go="m3"><svg fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg><span style="font-size:10px;color:rgba(255,255,255,.75);">Back to Dashboard</span></div>
+              <div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:2px;">Raise a Dispute</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.7);">Every dispute is logged and visible to the group</div>
+            </div>
+            <div class="body">
+              <div class="label">Open Disputes</div>
+              <div style="background:var(--red-lt);border:1.5px solid var(--red);border-radius:10px;padding:11px 12px;margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;"><div style="font-size:11px;font-weight:700;color:var(--red);">Payment not reflected</div><span class="tag tag-amber">Open</span></div>
+                <div style="font-size:10px;color:var(--muted);margin-bottom:5px;">Raised by Zanele D. · 4 Jun 2025</div>
+                <div style="font-size:10px;color:var(--text);line-height:1.4;">Paid R300 on 1 June via EFT but still showing as pending.</div>
+                <div style="margin-top:6px;"><span class="tag tag-red" style="font-size:8px;">Awaiting organiser</span></div>
+              </div>
+              <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;"><div style="font-size:11px;font-weight:700;color:var(--text);">Wrong payout amount</div><span class="tag tag-green">Resolved</span></div>
+                <div style="font-size:10px;color:var(--muted);">Raised by Thabo M. · 2 May 2025</div>
+              </div>
+              <div class="label">Raise New Dispute</div>
+              <div style="background:var(--off);border:1.5px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:8px;">
+                <div style="padding:8px 12px;border-bottom:1px solid var(--border);">
+                  <div style="font-size:9px;font-weight:600;color:var(--muted);margin-bottom:4px;">DISPUTE TYPE</div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <div id="dt-payment" onclick="m8SelectType(this)" style="background:var(--red-lt);border:1px solid var(--red);border-radius:20px;padding:3px 8px;font-size:9px;font-weight:700;color:var(--red);cursor:pointer;">Payment issue</div>
+                    <div id="dt-amount" onclick="m8SelectType(this)" class="chip" style="font-size:9px;cursor:pointer;">Wrong amount</div>
+                    <div id="dt-payout" onclick="m8SelectType(this)" class="chip" style="font-size:9px;cursor:pointer;">Payout dispute</div>
+                  </div>
+                </div>
+                <div style="padding:8px 12px;"><div style="font-size:9px;font-weight:600;color:var(--muted);margin-bottom:4px;">DESCRIBE THE ISSUE</div><textarea id="m8-desc" placeholder="Describe what happened..." style="border:1px solid var(--border);border-radius:8px;padding:8px;font-size:11px;color:var(--text);min-height:52px;width:100%;resize:none;font-family:inherit;background:#fff;outline:none;box-sizing:border-box;"></textarea></div>
+              </div>
+              <div style="background:var(--blue-lt);border:1px dashed var(--blue);border-radius:10px;padding:9px;text-align:center;margin-bottom:10px;">
+                <div style="font-size:11px;font-weight:600;color:var(--blue);margin-bottom:2px;">📎 Attach proof of payment</div>
+                <div style="font-size:10px;color:var(--muted);">Screenshot or bank statement</div>
+              </div>
+              <button class="btn-red" data-go="m3">Submit Dispute</button>
+              <div style="text-align:center;font-size:10px;color:var(--muted);margin-top:5px;">All disputes are visible to all members for full accountability</div>
+            </div>
+          </div>
+
+        </div><!-- end phone -->
+      </div><!-- end phone-wrap -->
+    </div><!-- end stage -->
+
+    <!-- BOTTOM STEP PILLS -->
+    <div class="bottom-nav" id="bottom-nav">
+    </div>
+  </div><!-- end main -->
+</div><!-- end app-chrome -->
+
+<script>
+const SCREENS = {
+  o1:{title:'Bank App — Home',flow:'Organiser',label:'Screen 1 of 6'},
+  o2:{title:'Create or Join',flow:'Organiser',label:'Screen 2 of 6'},
+  o3:{title:'Create 1/3 — Group Info',flow:'Organiser',label:'Screen 3 of 6'},
+  o4:{title:'Create 2/3 — Rules',flow:'Organiser',label:'Screen 4 of 6'},
+  o5:{title:'Review & Launch',flow:'Organiser',label:'Screen 5 of 6'},
+  o6:{title:'Invites',flow:'Organiser',label:'Screen 6 of 6'},
+  m1:{title:'Invite Received',flow:'Member',label:'Screen 1 of 8'},
+  m2:{title:'Joined!',flow:'Member',label:'Screen 2 of 8'},
+  m3:{title:'Member Dashboard',flow:'Member',label:'Screen 3 of 8'},
+  m4:{title:'Pay',flow:'Member',label:'Screen 4 of 8'},
+  m5:{title:'Receipt',flow:'Member',label:'Screen 5 of 8'},
+  m6:{title:'Transparency',flow:'Member',label:'Screen 6 of 8'},
+  m7:{title:'History',flow:'Member',label:'Screen 7 of 8'},
+  m8:{title:'Dispute',flow:'Member',label:'Screen 8 of 8'},
+};
+
+const O_FLOW = ['o1','o2','o3','o4','o5','o6'];
+const M_FLOW = ['m1','m2','m3','m4','m5','m6','m7','m8'];
+const O_LABELS = ['Home','Create/Join','Info','Rules','Review','Invites'];
+const M_LABELS = ['Invite','Joined!','Dashboard','Pay','Receipt','Transparency','History','Dispute'];
+
+let current = 'o1';
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  const nb = document.getElementById('nav-'+id);
+  if(nb) nb.classList.add('active');
+  const s = SCREENS[id];
+  document.getElementById('topbar-title').textContent = s.title;
+  document.getElementById('breadcrumb-screen').textContent = s.label;
+  const badge = document.getElementById('flow-badge');
+  badge.textContent = s.flow;
+  badge.className = 'topbar-flow '+(s.flow==='Organiser'?'organiser':'member');
+  const flow = id.startsWith('o') ? O_FLOW : M_FLOW;
+  const labels = id.startsWith('o') ? O_LABELS : M_LABELS;
+  const bn = document.getElementById('bottom-nav');
+  bn.innerHTML = '';
+  flow.forEach((fid,i)=>{
+    const pill = document.createElement('button');
+    pill.className = 'step-pill '+(fid===id ? (id.startsWith('o')?'active-blue':'active-red') : 'inactive');
+    pill.innerHTML = '<span class="dot"></span>'+labels[i];
+    pill.onclick = ()=>go(fid);
+    bn.appendChild(pill);
+  });
+  current = id;
+  if(id==='o6') o6Render();
+  if(id==='m7') m7Render();
+}
+
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-go]');
+  if(el) go(el.dataset.go);
+});
+
+/* ══════════════════════════════════════════════
+   O6 — INVITE / MEMBER MANAGEMENT
+══════════════════════════════════════════════ */
+const MAX_MEMBERS = 15;
+let o6Members = [
+  {name:'Nandi Sithole',   contact:'+27 82 *** 4521', status:'joined'},
+  {name:'Thabo Mokoena',   contact:'+27 71 *** 8830', status:'joined'},
+  {name:'Zanele Dlamini',  contact:'+27 60 *** 3310', status:'pending'},
+];
+
+function o6Initials(name){
+  return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+}
+
+function o6Render(filter){
+  const q = (filter !== undefined ? filter : (document.getElementById('o6-search')||{value:''}).value||'').toLowerCase();
+  const list = document.getElementById('o6-member-list');
+  const empty = document.getElementById('o6-empty');
+  if(!list) return;
+
+  const matched = o6Members.filter(m=>m.name.toLowerCase().includes(q)||m.contact.toLowerCase().includes(q));
+  list.innerHTML = '';
+  matched.forEach((m,i)=>{
+    const isJoined = m.status==='joined';
+    const row = document.createElement('div');
+    row.className='member-row';
+    row.style.cssText='display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--border);';
+    row.innerHTML=`
+      <div class="avatar ${isJoined?'av-blue':'av-muted'}" style="width:28px;height:28px;font-size:10px;">${o6Initials(m.name)}</div>
+      <div class="m-info" style="flex:1;">
+        <div class="m-name">${m.name}</div>
+        <div class="m-sub">${m.contact}</div>
+      </div>
+      <span class="tag ${isJoined?'tag-green':'tag-amber'}" style="cursor:pointer;" onclick="o6ToggleStatus(${i})">${isJoined?'Joined':'Pending'}</span>
+      <span onclick="o6Remove(${i})" title="Remove" style="color:#ccc;font-size:13px;cursor:pointer;margin-left:2px;">✕</span>`;
+    list.appendChild(row);
+  });
+
+  empty.style.display = matched.length===0 ? 'block' : 'none';
+
+  // update stats
+  const joined = o6Members.filter(m=>m.status==='joined').length;
+  const pending = o6Members.filter(m=>m.status==='pending').length;
+  const slots = Math.max(0, MAX_MEMBERS - o6Members.length);
+  document.getElementById('o6-joined-count').textContent=joined;
+  document.getElementById('o6-pending-count').textContent=pending;
+  document.getElementById('o6-slots-count').textContent=slots;
+}
+
+function o6Filter(){
+  const q = document.getElementById('o6-search').value;
+  o6Render(q);
+}
+
+function o6AddMember(){
+  const inp = document.getElementById('o6-search');
+  const val = inp.value.trim();
+  if(!val) return;
+  if(o6Members.length >= MAX_MEMBERS){
+    alert('Group is full (max '+MAX_MEMBERS+' members)');
+    return;
+  }
+  // If looks like a phone number, use as contact; otherwise treat as name
+  const isPhone = /^[+\d\s]{7,}$/.test(val);
+  const newMember = isPhone
+    ? {name: 'New Member', contact: val, status:'pending'}
+    : {name: val, contact: '+27 __ *** ____', status:'pending'};
+  o6Members.push(newMember);
+  inp.value='';
+  o6Render();
+  // flash feedback
+  inp.placeholder='✓ Member added!';
+  setTimeout(()=>inp.placeholder='Search or add by name / number...',1800);
+}
+
+function o6Remove(i){
+  o6Members.splice(i,1);
+  o6Render();
+}
+
+function o6ToggleStatus(i){
+  o6Members[i].status = o6Members[i].status==='joined' ? 'pending' : 'joined';
+  o6Render();
+}
+
+function o6ResendAll(){
+  const btn = document.querySelector('#screen-o6 .btn-red');
+  const pending = o6Members.filter(m=>m.status==='pending').length;
+  if(pending===0){ btn.textContent='No pending invites'; setTimeout(()=>btn.textContent='Resend Pending Invites',2000); return; }
+  btn.textContent='✓ Invites sent to '+pending+' members!';
+  setTimeout(()=>btn.textContent='Resend Pending Invites',2500);
+}
+
+/* ══════════════════════════════════════════════
+   M7 — TRANSACTION HISTORY FILTER
+══════════════════════════════════════════════ */
+const m7Transactions = [
+  {emoji:'💰',bg:'#E1F5EE',name:'Nandi Sithole',  sub:'Contribution · 1 Jun', amount:'+R300',  amtColor:'#0F6E56', tag:'Paid',    tagClass:'tag-green', type:'contributions', period:'June 2025'},
+  {emoji:'💰',bg:'#E1F5EE',name:'Thabo Mokoena',  sub:'Contribution · 2 Jun', amount:'+R300',  amtColor:'#0F6E56', tag:'Paid',    tagClass:'tag-green', type:'contributions', period:'June 2025'},
+  {emoji:'🏆',bg:'var(--blue-lt)',name:'Lerato Molefe',sub:'Payout · 30 May',amount:'R4,500', amtColor:'var(--blue)', tag:'Payout', tagClass:'tag-blue',  type:'payouts',  period:'May 2025'},
+  {emoji:'⚠️',bg:'var(--red-lt)',name:'Zanele Dlamini',sub:'Late penalty · 8 May',amount:'−R50',amtColor:'var(--red)',tag:'Penalty',tagClass:'tag-red',  type:'penalties', period:'May 2025'},
+  {emoji:'💰',bg:'#E1F5EE',name:'Lerato Molefe',  sub:'Contribution · 3 May', amount:'+R300',  amtColor:'#0F6E56', tag:'Paid',    tagClass:'tag-green', type:'contributions', period:'May 2025'},
+  {emoji:'💰',bg:'#E1F5EE',name:'Portia Khoza',   sub:'Contribution · 5 Apr', amount:'+R300',  amtColor:'#0F6E56', tag:'Paid',    tagClass:'tag-green', type:'contributions', period:'April 2025'},
+  {emoji:'🏆',bg:'var(--blue-lt)',name:'Nandi Sithole',sub:'Payout · 31 Jan',amount:'R4,500',amtColor:'var(--blue)',tag:'Payout',tagClass:'tag-blue',  type:'payouts', period:'January 2025'},
+];
+
+let m7ActiveFilter = 'all';
+
+function m7SetFilter(f){
+  m7ActiveFilter = f;
+  // update chip styles
+  ['all','contributions','payouts','penalties'].forEach(k=>{
+    const el = document.getElementById('m7-filter-'+k);
+    if(!el) return;
+    if(k===f){
+      el.style.background='var(--blue)'; el.style.color='#fff';
+      el.style.border='none'; el.className='';
+    } else {
+      el.style.background='var(--off)'; el.style.color='var(--text)';
+      el.style.border='1px solid var(--border)'; el.className='chip';
+    }
+  });
+  m7Render();
+}
+
+function m7Render(){
+  const list = document.getElementById('m7-list');
+  if(!list) return;
+  const filtered = m7ActiveFilter==='all' ? m7Transactions : m7Transactions.filter(t=>t.type===m7ActiveFilter);
+  // group by period
+  const groups = {};
+  filtered.forEach(t=>{ if(!groups[t.period]) groups[t.period]=[]; groups[t.period].push(t); });
+  list.innerHTML='';
+  Object.keys(groups).forEach(period=>{
+    const lbl=document.createElement('div'); lbl.className='label'; lbl.style.marginTop='4px'; lbl.textContent=period;
+    list.appendChild(lbl);
+    groups[period].forEach(t=>{
+      const row=document.createElement('div'); row.className='member-row';
+      row.innerHTML=`<div style="width:28px;height:28px;background:${t.bg};border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;">${t.emoji}</div><div class="m-info"><div class="m-name">${t.name}</div><div class="m-sub">${t.sub}</div></div><div style="text-align:right;"><div style="font-size:11px;font-weight:700;color:${t.amtColor};">${t.amount}</div><span class="tag ${t.tagClass}" style="font-size:8px;">${t.tag}</span></div>`;
+      list.appendChild(row);
+    });
+  });
+  if(filtered.length===0){
+    list.innerHTML='<div style="text-align:center;font-size:11px;color:var(--muted);padding:14px 0;">No transactions in this category</div>';
+  }
+}
+
+/* ══════════════════════════════════════════════
+   M8 — DISPUTE TYPE SELECTOR
+══════════════════════════════════════════════ */
+function m8SelectType(el){
+  ['dt-payment','dt-amount','dt-payout'].forEach(id=>{
+    const e=document.getElementById(id);
+    if(!e) return;
+    e.style.background='var(--off)'; e.style.border='1px solid var(--border)'; e.style.color='var(--text)';
+    e.className='chip';
+  });
+  el.style.background='var(--red-lt)'; el.style.border='1px solid var(--red)'; el.style.color='var(--red)';
+  el.className='';
+}
+
+// Submit dispute with validation
+document.addEventListener('DOMContentLoaded', ()=>{
+  const submitBtn = document.querySelector('#screen-m8 .btn-red');
+  if(submitBtn){
+    submitBtn.onclick = (e)=>{
+      e.stopPropagation();
+      const desc = document.getElementById('m8-desc');
+      if(desc && desc.value.trim().length < 10){
+        desc.style.borderColor='var(--red)';
+        desc.placeholder='Please describe the issue (at least 10 characters)';
+        return;
+      }
+      if(desc) desc.style.borderColor='var(--border)';
+      submitBtn.textContent='✓ Dispute submitted!';
+      submitBtn.style.background='#0F6E56';
+      setTimeout(()=>{ go('m3'); submitBtn.textContent='Submit Dispute'; submitBtn.style.background=''; if(desc) desc.value=''; },1800);
+    };
+  }
+});
+
+// init
+go('o1');
+</script>
+</body>
+</html>
